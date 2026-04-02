@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Format Judul PUEBI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-800 font-sans p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto space-y-6">
+        
+        <div class="text-center space-y-2 mb-8">
+            <div class="flex justify-center items-center space-x-2 mb-2">
+                <div class="h-6 w-8 bg-red-600 rounded-sm shadow-sm flex flex-col overflow-hidden">
+                    <div class="h-1/2 w-full bg-red-600"></div>
+                    <div class="h-1/2 w-full bg-white"></div>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900 tracking-tight">Format Judul PUEBI</h1>
+            </div>
+            <p class="text-gray-600 max-w-2xl mx-auto">
+                Aplikasi untuk memperbaiki format teks (Kapital Semua) menjadi Format Judul (Title Case) yang sesuai dengan tata bahasa KBBI/PUEBI.
+            </p>
+        </div>
+
+        <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-md flex items-start">
+            <svg class="w-5 h-5 text-blue-500 mt-0.5 mr-3 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <p class="text-sm text-blue-800">
+                <strong>Aturan:</strong> Huruf pertama setiap kata akan dikapitalisasi, kecuali untuk kata tugas (contoh: <em>di, ke, dari, pada, dalam, dan, atau, untuk,</em> dll) yang posisinya tidak berada di awal kalimat. Tanda miring ( / ) dan tanda hubung ( - ) juga ditangani secara otomatis.
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
+                <div class="bg-gray-100 px-4 py-3 border-b border-gray-200 flex justify-between items-center">
+                    <h2 class="font-semibold text-gray-700">Teks Input</h2>
+                    <button id="btnClear" class="text-gray-500 hover:text-red-500 transition-colors flex items-center text-sm" title="Hapus Teks">
+                        <svg class="w-4 h-4 mr-1" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                        Bersihkan
+                    </button>
+                </div>
+                <textarea
+                    id="inputText"
+                    class="w-full h-64 p-4 outline-none resize-none text-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    placeholder="Masukkan teks di sini..."
+                    spellcheck="false"
+                ></textarea>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col relative">
+                <div class="bg-blue-50 px-4 py-3 border-b border-blue-100 flex justify-between items-center">
+                    <h2 class="font-semibold text-blue-800 flex items-center">
+                        <svg class="w-4 h-4 mr-2 hidden md:block text-blue-500" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                        Hasil Format (PUEBI)
+                    </h2>
+                    <button id="btnCopy" disabled class="flex items-center text-sm px-3 py-1 rounded-md transition-all bg-gray-200 text-gray-400 cursor-not-allowed">
+                        <svg id="copyIcon" class="w-4 h-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                        <span id="copyText">Salin Teks</span>
+                    </button>
+                </div>
+                <textarea
+                    id="outputText"
+                    class="w-full h-64 p-4 outline-none resize-none text-gray-800 bg-gray-50/50"
+                    placeholder="Hasil teks yang sudah diformat akan muncul di sini..."
+                    readonly
+                ></textarea>
+            </div>
+
+        </div>
+
+        <div class="text-center text-sm text-gray-400 pt-8">
+            Aplikasi Pengeja Judul Otomatis &bull; Merujuk pada aturan penulisan huruf kapital KBBI & PUEBI
+        </div>
+
+    </div>
+
+    <script>
+        const inputText = document.getElementById('inputText');
+        const outputText = document.getElementById('outputText');
+        const btnClear = document.getElementById('btnClear');
+        const btnCopy = document.getElementById('btnCopy');
+        const copyIcon = document.getElementById('copyIcon');
+        const copyText = document.getElementById('copyText');
+
+        // Daftar kata depan dan kata hubung
+        const exceptions = [
+            'di', 'ke', 'dari', 'dan', 'atau', 'yang', 'untuk', 'dengan', 'dalam',
+            'pada', 'kepada', 'sebagai', 'tentang', 'terhadap', 'sebab', 'karena',
+            'maka', 'bagi', 'demi', 'serta', 'pun', 'oleh', 'via', 'vs', 'per'
+        ];
+
+        function formatIndonesianTitle(text) {
+            if (!text) return '';
+            let result = text.toLowerCase();
+            result = result.replace(/(?:^|[\s/\-\("'])([a-z])/g, (match) => match.toUpperCase());
+            
+            let words = result.split(/(\s+)/);
+            let isFirstWord = true;
+
+            for (let i = 0; i < words.length; i++) {
+                if (words[i].trim() === '') continue;
+                
+                let wordMatch = words[i].match(/^([^\w]*)([\w]+)([^\w]*)$/);
+                if (wordMatch) {
+                    let prefix = wordMatch[1];
+                    let coreWord = wordMatch[2].toLowerCase();
+                    let suffix = wordMatch[3];
+
+                    if (exceptions.includes(coreWord)) {
+                        if (!isFirstWord) {
+                            words[i] = prefix + coreWord + suffix;
+                        } else {
+                            words[i] = prefix + coreWord.charAt(0).toUpperCase() + coreWord.slice(1) + suffix;
+                        }
+                    }
+                }
+                isFirstWord = false;
+            }
+            return words.join('');
+        }
+
+        // Update tombol copy
+        function updateCopyButton() {
+            if (outputText.value) {
+                btnCopy.disabled = false;
+                btnCopy.classList.remove('bg-gray-200', 'text-gray-400', 'cursor-not-allowed');
+                btnCopy.classList.add('bg-blue-600', 'text-white', 'hover:bg-blue-700');
+            } else {
+                btnCopy.disabled = true;
+                btnCopy.classList.add('bg-gray-200', 'text-gray-400', 'cursor-not-allowed');
+                btnCopy.classList.remove('bg-blue-600', 'text-white', 'hover:bg-blue-700');
+            }
+        }
+
+        // Event Listeners
+        inputText.addEventListener('input', (e) => {
+            outputText.value = formatIndonesianTitle(e.target.value);
+            updateCopyButton();
+        });
+
+        btnClear.addEventListener('click', () => {
+            inputText.value = '';
+            outputText.value = '';
+            updateCopyButton();
+        });
+
+        btnCopy.addEventListener('click', async () => {
+            if (!outputText.value) return;
+            
+            try {
+                await navigator.clipboard.writeText(outputText.value);
+            } catch (err) {
+                // Fallback
+                const textArea = document.createElement("textarea");
+                textArea.value = outputText.value;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textArea);
+            }
+
+            // Visual feedback tersalin
+            btnCopy.classList.remove('bg-blue-600', 'hover:bg-blue-700', 'text-white');
+            btnCopy.classList.add('bg-green-100', 'text-green-700');
+            copyText.innerText = 'Tersalin!';
+            copyIcon.innerHTML = `<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>`;
+
+            setTimeout(() => {
+                btnCopy.classList.add('bg-blue-600', 'hover:bg-blue-700', 'text-white');
+                btnCopy.classList.remove('bg-green-100', 'text-green-700');
+                copyText.innerText = 'Salin Teks';
+                copyIcon.innerHTML = `<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>`;
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
